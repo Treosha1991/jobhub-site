@@ -206,11 +206,32 @@ def terms():
     ), ''.join(section(*row) for row in rows))
 
 
+def website_refunds():
+    return section(
+        ('Покупки на сайте: возврат в течение 14 дней',
+         'Website purchases: 14-day refund policy',
+         'Zakupy na stronie: zwrot w ciągu 14 dni',
+         'Покупки на сайті: повернення протягом 14 днів'),
+        ('Для покупок, совершённых непосредственно на этом сайте, вы можете отказаться от договора и получить полный возврат, обратившись в течение 14 календарных дней с даты платежа. Это правило действует и для платежей за продление подписки. Использование продукта в этот период не лишает вас этого права.',
+         'For purchases made directly on this website, you may cancel your agreement and receive a full refund by contacting us within 14 calendar days of the payment date. This also applies to subscription renewal payments. Using the product during this period does not remove this right.',
+         'W przypadku zakupów dokonanych bezpośrednio na tej stronie możesz odstąpić od umowy i otrzymać pełny zwrot, kontaktując się z nami w ciągu 14 dni kalendarzowych od płatności. Dotyczy to również płatności za odnowienie subskrypcji. Korzystanie z produktu w tym okresie nie odbiera tego prawa.',
+         'Для покупок, здійснених безпосередньо на цьому сайті, ви можете відмовитися від договору й отримати повне повернення, звернувшись протягом 14 календарних днів від дати платежу. Це правило діє також для платежів за поновлення підписки. Використання продукту в цей період не позбавляє вас цього права.'),
+        ('Напишите на admin@jobhub.today, указав email покупки и номер заказа или платежа. Не отправляйте пароль или полные реквизиты карты. Возврат производится на исходный способ оплаты в течение 14 дней после получения запроса; доступ по возвращённому платежу прекращается.',
+         'Email admin@jobhub.today with your purchase email and order or transaction reference. Do not send passwords or full card details. We refund the original payment method within 14 days of receiving your request; access covered by the refunded payment ends.',
+         'Napisz na admin@jobhub.today, podając e-mail użyty przy zakupie oraz numer zamówienia lub transakcji. Nie przesyłaj haseł ani pełnych danych karty. Zwrot nastąpi na pierwotną metodę płatności w ciągu 14 dni od otrzymania wniosku; dostęp objęty zwróconą płatnością zakończy się.',
+         'Напишіть на admin@jobhub.today, зазначивши email покупки та номер замовлення або платежу. Не надсилайте пароль чи повні реквізити картки. Кошти повертаються на початковий спосіб оплати протягом 14 днів після отримання запиту; доступ за поверненим платежем припиняється.'),
+        ('Это правило относится к прямым покупкам на сайте. Для покупок через App Store и Google Play действуют процедуры соответствующего магазина, приведённые на странице отмены и возвратов. Обязательные права покупателя сохраняются во всех случаях.',
+         'This policy covers direct website purchases. App Store and Google Play purchases follow the respective store procedures described on our cancellation and refunds page. Your mandatory buyer rights remain protected in all cases.',
+         'Ta zasada dotyczy zakupów bezpośrednio na stronie. Zakupy w App Store i Google Play podlegają procedurom danego sklepu opisanym na stronie anulowania i zwrotów. Bezwzględnie obowiązujące prawa kupującego pozostają chronione w każdym przypadku.',
+         'Це правило стосується прямих покупок на сайті. Для покупок через App Store і Google Play діють процедури відповідного магазину, наведені на сторінці скасування та повернень. Обов’язкові права покупця зберігаються в усіх випадках.'),
+        anchor='website-purchases')
+
+
 def refunds():
-    intro = ('Управляйте подпиской в магазине, где вы её оформили.',
-             'Manage your subscription in the store where you bought it.',
-             'Zarządzaj subskrypcją w sklepie, w którym ją kupiono.',
-             'Керуйте підпискою в магазині, де ви її оформили.')
+    intro = ('Выберите порядок отмены и возврата в зависимости от того, где совершена покупка.',
+             'Find cancellation and refund instructions for the channel where you made your purchase.',
+             'Wybierz zasady anulowania i zwrotu odpowiednie dla miejsca zakupu.',
+             'Виберіть порядок скасування та повернення залежно від того, де здійснено покупку.')
     labels = (
         ('Отменить продление', 'Cancel renewal', 'Anuluj odnowienie', 'Скасувати поновлення'),
         ('Запросить возврат', 'Request a refund', 'Poproś o zwrot', 'Запросити повернення'),
@@ -231,7 +252,7 @@ def refunds():
          'Cancelling renewal and requesting a refund are separate steps. The store assesses the request under its rules and applicable mandatory buyer rights.',
          'Anulowanie odnowienia i wniosek o zwrot to odrębne działania. Sklep rozpatruje wniosek według swoich zasad z uwzględnieniem bezwzględnie obowiązujących praw kupującego.',
          'Скасування поновлення та запит на повернення — окремі дії. Магазин розглядає запит за своїми правилами з урахуванням обов’язкових прав покупця.'))
-    render(NAV[2][0], NAV[2][1], intro, '<div class="refund-stores">' + ''.join(cards) + '</div>' + rights)
+    render(NAV[2][0], NAV[2][1], intro, website_refunds() + '<div class="refund-stores">' + ''.join(cards) + '</div>' + rights)
 
 
 def privacy():

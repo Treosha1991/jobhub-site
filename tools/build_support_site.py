@@ -197,10 +197,16 @@ if (copyContact && navigator.clipboard?.writeText) {
          'JobHub Support is independent software for managing an existing team. This site offers no job search, job board, recruitment, contact sales, advertising or credits. Transport and housing features record internal team assignments; they do not sell those services.',
          'JobHub Support to samodzielne oprogramowanie do zarządzania istniejącym zespołem. Ta strona nie oferuje szukania pracy, tablicy ofert, rekrutacji, sprzedaży kontaktów, reklam ani kredytów. Funkcje transportu i zakwaterowania ewidencjonują przydziały zespołu; nie sprzedają tych usług.',
          'JobHub Support — самостійне ПЗ для керування наявною командою. Сайт не пропонує пошук роботи, дошку вакансій, підбір персоналу, продаж контактів, рекламу чи кредити. Функції транспорту й житла обліковують призначення команди, а не продають ці послуги.'))
+    features = section(
+        ('Планирование и общение', 'Planning and communication', 'Planowanie i komunikacja', 'Планування й спілкування'),
+        ('Менеджеры организуют проекты и экипажи, назначают смены и обсуждают работу в личных и групповых чатах. Работники видят назначенные им смены и передают фактические часы со своего телефона. Руководитель управляет приглашениями и правами команды.',
+         'Managers organise projects and crews, assign shifts and discuss work in direct and group chats. Workers see their assigned shifts and submit actual working hours from their phone. The company owner manages team invitations and permissions.',
+         'Menedżerowie organizują projekty i brygady, przydzielają zmiany oraz omawiają pracę na czatach indywidualnych i grupowych. Pracownicy widzą swoje zmiany i przekazują rzeczywiste godziny pracy z telefonu. Właściciel zarządza zaproszeniami i uprawnieniami zespołu.',
+         'Менеджери організовують проєкти й екіпажі, призначають зміни та обговорюють роботу в особистих і групових чатах. Працівники бачать призначені їм зміни й передають фактичні години зі свого телефона. Керівник керує запрошеннями та правами команди.'))
     contact = developer_contact()
-    render('index.html', ('JobHub Support',)*4, intro, actions+contact+downloads+player+capabilities+hours+scope)
+    render('index.html', ('JobHub Support',)*4, intro, actions+contact+downloads+player+capabilities+features+hours+scope)
     updates.add_player_assets(OUT / 'index.html')
-    render('support-guide.html', ('Как работает Support', 'How Support works', 'Jak działa Support', 'Як працює Support'), intro, capabilities+hours+scope)
+    render('support-guide.html', ('Как работает Support', 'How Support works', 'Jak działa Support', 'Як працює Support'), intro, capabilities+features+hours+scope)
     render('help.html', ('Помощь JobHub Support', 'JobHub Support help', 'Pomoc JobHub Support', 'Допомога JobHub Support'), intro, capabilities+hours)
     render('faq.html', ('Вопросы и ответы', 'Questions and answers', 'Pytania i odpowiedzi', 'Запитання й відповіді'), intro, scope+capabilities+hours)
     render('contact.html', ('Поддержка', 'Contact support', 'Kontakt ze wsparciem', 'Підтримка'),
@@ -236,6 +242,12 @@ if (copyContact && navigator.clipboard?.writeText) {
     if store_review:
         store_terms.apply(OUT, commerce)
         free_terms.apply(OUT, commerce)
+    # Direct-website refunds supplement the Store editions without changing
+    # their pinned purchase-consent text or their Apple/Google procedures.
+    for name in ('terms.html', 'support-subscription-terms.html'):
+        page = OUT / name
+        page.write_text(page.read_text(encoding='utf-8').replace(
+            '</main>', commerce.website_refunds() + '</main>', 1), encoding='utf-8')
     pages = sorted(p.name for p in OUT.glob('*.html') if p.name != '404.html')
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://jobhub.today/{"" if p=="index.html" else p}</loc></url>' for p in pages)+'</urlset>', encoding='utf-8')
     (OUT / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://jobhub.today/sitemap.xml\n', encoding='utf-8')
