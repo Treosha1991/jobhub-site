@@ -62,7 +62,7 @@ def developer_contact():
 </section>'''
 
 
-def main(store_review=False, approved_store_edition=None, approved_free_edition=None, onboarding_origin=ONBOARDING_ORIGIN):
+def main(store_review=False, approved_store_edition=None, approved_free_edition=None, onboarding_origin=ONBOARDING_ORIGIN, paddle_live=False):
     global OUT
     onboarding_origin = onboarding_origin.rstrip('/')
     parsed = urlsplit(onboarding_origin)
@@ -248,6 +248,9 @@ if (copyContact && navigator.clipboard?.writeText) {
         page = OUT / name
         page.write_text(page.read_text(encoding='utf-8').replace(
             '</main>', commerce.website_refunds() + '</main>', 1), encoding='utf-8')
+    if paddle_live:
+        import build_paddle_live
+        build_paddle_live.apply(OUT, commerce)
     pages = sorted(p.name for p in OUT.glob('*.html') if p.name != '404.html')
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://jobhub.today/{"" if p=="index.html" else p}</loc></url>' for p in pages)+'</urlset>', encoding='utf-8')
     (OUT / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://jobhub.today/sitemap.xml\n', encoding='utf-8')
@@ -261,12 +264,19 @@ if (copyContact && navigator.clipboard?.writeText) {
                 'publication_approved': bool(approved_store_edition and approved_free_edition) if store_review else True,
                 'files': sorted(str(p.relative_to(OUT)).replace('\\', '/') for p in OUT.rglob('*') if p.is_file())}
     (OUT / 'support-site-manifest.json').write_text(json.dumps(manifest, indent=2)+'\n', encoding='utf-8')
-    print(f'{manifest["edition"]}: {len(pages)} pages; only allow-listed assets; no checkout. Output: {OUT}')
+    if paddle_live:
+        build_paddle_live.headers(OUT)
+    if paddle_live:
+        sitemap = OUT / 'sitemap.xml'
+        sitemap.write_text(sitemap.read_text(encoding='utf-8').replace('<url><loc>https://jobhub.today/paddle-checkout.html</loc></url>', ''), encoding='utf-8')
+    checkout_status = 'Paddle Live checkout' if paddle_live else 'no checkout'
+    print(f'{manifest["edition"]}: {len(pages)} pages; only allow-listed assets; {checkout_status}. Output: {OUT}')
 
 
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--paddle-live', action='store_true', help='Build owner-authorized live website payments')
     parser.add_argument('--store-review', action='store_true',
                         help='Build the unpublished Store terms edition into a separate preview directory')
     parser.add_argument('--approved-store-edition', choices=(store_terms.EDITION,),
@@ -277,4 +287,4 @@ if __name__ == '__main__':
                         help='Loopback origin for a separate local onboarding preview')
     args = parser.parse_args()
     main(store_review=args.store_review, approved_store_edition=args.approved_store_edition,
-         approved_free_edition=args.approved_free_edition, onboarding_origin=args.onboarding_origin)
+         approved_free_edition=args.approved_free_edition, onboarding_origin=args.onboarding_origin, paddle_live=args.paddle_live)
