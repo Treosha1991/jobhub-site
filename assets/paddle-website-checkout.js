@@ -3,6 +3,8 @@
   const query = new URLSearchParams(location.search);
   const transaction = query.get('_ptxn');
   const lang = ['ru','en','pl','uk'].includes(query.get('lang')) ? query.get('lang') : 'en';
+  // Paddle supports RU/EN/PL, but currently has no Ukrainian checkout locale.
+  const checkoutLocale = lang === 'uk' ? 'en' : lang;
   document.documentElement.lang = lang;
   const labels = {
     ru: ['Перейти к оплате', 'Все тарифы', 'Итоговая сумма и налоги будут показаны перед оплатой.', 'Не удалось открыть оплату. Вернитесь к тарифам и повторите попытку.'],
@@ -19,8 +21,9 @@
     const {token} = await response.json();
     if (!token.startsWith('live_') || !window.Paddle) throw new Error('token');
     const returnUrl = 'https://jobapp-backend-f2u8.onrender.com/employer/billing/paddle/?transaction=' + encodeURIComponent(transaction) + '&lang=' + lang;
-    Paddle.Initialize({token, eventCallback: event => {if (event.name === 'checkout.completed') location.assign(returnUrl);}});
-    button.addEventListener('click', () => Paddle.Checkout.open({transactionId: transaction, settings:{locale:lang, successUrl:returnUrl}}));
+    Paddle.Initialize({token, checkout:{settings:{locale:checkoutLocale,showAddDiscounts:false}},
+      eventCallback: event => {if (event.name === 'checkout.completed') location.assign(returnUrl);}});
+    button.addEventListener('click', () => Paddle.Checkout.open({transactionId: transaction, settings:{locale:checkoutLocale, successUrl:returnUrl}}));
     status.textContent = labels[2]; button.hidden = false;
   } catch (_) { status.textContent = labels[3]; }
 })();
